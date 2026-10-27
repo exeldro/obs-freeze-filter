@@ -16,8 +16,8 @@ struct freeze_info {
 	obs_hotkey_pair_id hotkey;
 	obs_hotkey_id screenshot_hotkey;
 	float duration;
-	uint32_t duration_max;
-	uint32_t refresh_interval;
+	float duration_max;
+	float refresh_interval;
 	float last_refresh;
 
 	uint32_t activate_action;
@@ -27,8 +27,8 @@ struct freeze_info {
 
 	uint32_t delayed_action;
 	uint64_t action_delay;
-	uint64_t start_delay;
-	uint64_t end_delay;
+	float start_delay;
+	float end_delay;
 	float delay_duration;
 
 	bool mask;
@@ -86,14 +86,14 @@ static inline bool check_size(struct freeze_info *f)
 static void freeze_update(void *data, obs_data_t *settings)
 {
 	struct freeze_info *freeze = data;
-	freeze->duration_max = (uint32_t)obs_data_get_int(settings, "duration");
-	freeze->refresh_interval = (uint32_t)obs_data_get_int(settings, "refresh_interval");
+	freeze->duration_max = (float)obs_data_get_double(settings, "duration");
+	freeze->refresh_interval = (float)obs_data_get_double(settings, "refresh_interval");
 	freeze->activate_action = (uint32_t)obs_data_get_int(settings, "activate_action");
 	freeze->deactivate_action = (uint32_t)obs_data_get_int(settings, "deactivate_action");
 	freeze->show_action = (uint32_t)obs_data_get_int(settings, "show_action");
 	freeze->hide_action = (uint32_t)obs_data_get_int(settings, "hide_action");
-	freeze->start_delay = obs_data_get_int(settings, "start_delay");
-	freeze->end_delay = obs_data_get_int(settings, "end_delay");
+	freeze->start_delay = (float)obs_data_get_double(settings, "start_delay");
+	freeze->end_delay = (float)obs_data_get_double(settings, "end_delay");
 	freeze->log_enable = obs_data_get_bool(settings, "log_enable");
 	freeze->mask = obs_data_get_bool(settings, "mask");
 	freeze->mask_left = (float)obs_data_get_double(settings, "mask_left") / 100.0f;
@@ -227,16 +227,16 @@ static obs_properties_t *freeze_properties(void *data)
 {
 	UNUSED_PARAMETER(data);
 	obs_properties_t *ppts = obs_properties_create();
-	obs_property_t *p = obs_properties_add_int(ppts, "duration", obs_module_text("Duration"), 0, 100000, 1000);
-	obs_property_int_set_suffix(p, "ms");
-	p = obs_properties_add_int(ppts, "refresh_interval", obs_module_text("RefreshInterval"), 0, 100000, 1000);
-	obs_property_int_set_suffix(p, "ms");
+	obs_property_t *p = obs_properties_add_float(ppts, "duration", obs_module_text("Duration"), 0.0, 100000.0, 1.0);
+	obs_property_float_set_suffix(p, "ms");
+	p = obs_properties_add_float(ppts, "refresh_interval", obs_module_text("RefreshInterval"), 0.0, 100000.0, 1.0);
+	obs_property_float_set_suffix(p, "ms");
 
-	p = obs_properties_add_int(ppts, "start_delay", obs_module_text("StartDelay"), 0, 100000, 1000);
-	obs_property_int_set_suffix(p, "ms");
+	p = obs_properties_add_float(ppts, "start_delay", obs_module_text("StartDelay"), 0.0, 100000.0, 1.0);
+	obs_property_float_set_suffix(p, "ms");
 
-	p = obs_properties_add_int(ppts, "end_delay", obs_module_text("EndDelay"), 0, 100000, 1000);
-	obs_property_int_set_suffix(p, "ms");
+	p = obs_properties_add_float(ppts, "end_delay", obs_module_text("EndDelay"), 0.0, 100000.0, 1.0);
+	obs_property_float_set_suffix(p, "ms");
 
 	obs_properties_add_bool(ppts, "log_enable", obs_module_text("LogEnable"));
 
